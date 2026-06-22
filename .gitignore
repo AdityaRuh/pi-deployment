@@ -1,0 +1,17 @@
+.sessions/
+sessions/
+*.log
+*.tmp
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+deploy-console/data/
+deploy-console/tsconfig.tsbuildinfo

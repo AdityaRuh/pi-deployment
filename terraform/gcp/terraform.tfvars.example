@@ -1,0 +1,30 @@
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+zone       = "us-central1-a"
+
+# Optional. If omitted when using scripts/terraform-then-deploy.sh, the script
+# derives this from the Git repo name, for example pi-skeleton -> pi-skeleton-dashboard.
+# name_prefix = "pi-skeleton"
+
+# Existing VPC/subnet. Terraform will NOT create a new VPC.
+existing_network_name = "your-existing-vpc-name"
+
+# If your VPC is custom-mode, set the subnet name here.
+# If your VPC is auto-mode, keep this commented.
+# existing_subnetwork_name = "your-existing-subnet-name"
+
+# Optional: add tags that match existing firewall rules.
+# extra_network_tags = ["openclaw-gateway"]
+
+# ADC option:
+# gcloud auth application-default login
+#
+# Non-gcloud-auth option:
+# export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/service-account.json"
+#
+# Alternative, if you want Terraform to read the file path from tfvars:
+# credentials_file = "/absolute/path/to/service-account.json"
+
+frontend_port      = 3000
+backend_port       = 8000
+postgres_host_port = 55432

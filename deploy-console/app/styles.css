@@ -1,0 +1,362 @@
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --card: #ffffff;
+  --border: #dfe4ec;
+  --text: #111827;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --green: #087f5b;
+  --red: #dc2626;
+  --terminal: #09090b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+.page {
+  min-height: 100vh;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  border-radius: 999px;
+  background: #e9eef7;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  margin-top: 12px;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.header p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.runButton {
+  min-width: 132px;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.runButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.statusCard,
+.logCard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+}
+
+.statusCard {
+  min-height: 580px;
+  padding: 24px;
+}
+
+.statusCard h2,
+.logCard h2 {
+  font-size: 18px;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-transform: capitalize;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.statusPill span,
+.dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #747985;
+}
+
+.statusPill.running span {
+  background: var(--blue);
+}
+
+.statusPill.success {
+  border-color: #b7efd4;
+  background: #ebfff5;
+  color: var(--green);
+}
+
+.statusPill.success span {
+  background: var(--green);
+}
+
+.statusPill.failed {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: var(--red);
+}
+
+.statusPill.failed span {
+  background: var(--red);
+}
+
+.statusCard > p {
+  margin-top: 22px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.history {
+  margin-top: 24px;
+}
+
+.configPanel {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.configPanel strong {
+  font-size: 14px;
+}
+
+.configPanel label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.configPanel input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  padding: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.portGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.historyHeader strong {
+  font-size: 14px;
+}
+
+.historyHeader button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  padding: 6px 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.historyEmpty {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.historyList {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  margin-top: 10px;
+  overflow: auto;
+}
+
+.historyItem {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.historyItem.selected {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 12%);
+}
+
+.historyItem span {
+  overflow-wrap: anywhere;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+}
+
+.historyItem small {
+  text-transform: capitalize;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.historyItem.success small {
+  color: var(--green);
+}
+
+.historyItem.failed small {
+  color: var(--red);
+}
+
+.historyItem.running small {
+  color: var(--blue);
+}
+
+.ports {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.ports strong {
+  font-size: 14px;
+}
+
+.ports code {
+  display: block;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  background: #f1f5f9;
+  padding: 8px;
+  color: #334155;
+  font-size: 12px;
+}
+
+.logCard {
+  padding: 24px;
+}
+
+.terminal {
+  height: 620px;
+  margin-top: 28px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--terminal);
+  padding: 16px;
+  color: #d4d4d8;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.placeholder {
+  color: #8a8f98;
+}
+
+.logLine {
+  display: flex;
+  gap: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.logLine.status {
+  color: #bfdbfe;
+}
+
+.logLine.exit:not(.danger) {
+  color: #86efac;
+  font-weight: 700;
+}
+
+.logLine.danger {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.logLine.danger .dot {
+  background: #ef4444;
+}
+
+.logLine.exit:not(.danger) .dot {
+  background: #22c55e;
+}
+
+@media (max-width: 860px) {
+  .header,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header {
+    display: grid;
+  }
+
+  .runButton {
+    width: 100%;
+  }
+}
