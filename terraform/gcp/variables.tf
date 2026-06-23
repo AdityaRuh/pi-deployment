@@ -57,6 +57,24 @@ variable "boot_disk_size_gb" {
   default     = 30
 }
 
+variable "allow_stopping_for_update" {
+  description = "Allow Terraform to stop/start the VM when changing fields such as service account or machine type."
+  type        = bool
+  default     = true
+}
+
+variable "vm_service_account_email" {
+  description = "Optional service account email to attach to the VM for metadata server / gcloud authentication."
+  type        = string
+  default     = null
+}
+
+variable "vm_service_account_scopes" {
+  description = "OAuth scopes granted to the VM service account. IAM roles still control what the service account can do."
+  type        = list(string)
+  default     = ["https://www.googleapis.com/auth/cloud-platform"]
+}
+
 variable "frontend_port" {
   description = "Host port exposed for the PI dashboard frontend."
   type        = number

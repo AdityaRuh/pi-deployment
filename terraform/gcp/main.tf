@@ -22,10 +22,11 @@ data "google_compute_subnetwork" "existing" {
 }
 
 resource "google_compute_instance" "dashboard" {
-  name         = local.instance_name
-  machine_type = var.machine_type
-  zone         = var.zone
-  tags         = local.vm_tags
+  name                      = local.instance_name
+  machine_type              = var.machine_type
+  zone                      = var.zone
+  tags                      = local.vm_tags
+  allow_stopping_for_update = var.allow_stopping_for_update
 
   boot_disk {
     initialize_params {
@@ -46,5 +47,14 @@ resource "google_compute_instance" "dashboard" {
 
   metadata = {
     startup-script = file("${path.module}/startup-script.sh")
+  }
+
+  dynamic "service_account" {
+    for_each = var.vm_service_account_email == null ? [] : [var.vm_service_account_email]
+
+    content {
+      email  = service_account.value
+      scopes = var.vm_service_account_scopes
+    }
   }
 }

@@ -315,7 +315,7 @@ if ! gcloud compute ssh "$INSTANCE_NAME" \
 fi
 
 echo "[remote] Cloning/updating repo on VM, installing Docker if needed, then starting stack..."
-REMOTE_COMMAND="REMOTE_DIR=$(shell_quote "$REMOTE_DIR") REPO_URL=$(shell_quote "$REPO_URL") REPO_REF=$(shell_quote "$REPO_REF") FRONTEND_HOST_PORT=$(shell_quote "$FRONTEND_HOST_PORT") BACKEND_HOST_PORT=$(shell_quote "$BACKEND_HOST_PORT") POSTGRES_HOST_PORT=$(shell_quote "$POSTGRES_HOST_PORT") GITHUB_PAT_B64=$(shell_quote "$GITHUB_PAT_B64") CLOUDFLARE_TUNNEL_TOKEN_B64=$(shell_quote "$CLOUDFLARE_TUNNEL_TOKEN_B64") CLOUDFLARE_HOSTNAME=$(shell_quote "$CLOUDFLARE_HOSTNAME") bash -s"
+REMOTE_COMMAND="REMOTE_DIR=$(shell_quote "$REMOTE_DIR") PROJECT_ID=$(shell_quote "$PROJECT_ID") REPO_URL=$(shell_quote "$REPO_URL") REPO_REF=$(shell_quote "$REPO_REF") FRONTEND_HOST_PORT=$(shell_quote "$FRONTEND_HOST_PORT") BACKEND_HOST_PORT=$(shell_quote "$BACKEND_HOST_PORT") POSTGRES_HOST_PORT=$(shell_quote "$POSTGRES_HOST_PORT") GITHUB_PAT_B64=$(shell_quote "$GITHUB_PAT_B64") CLOUDFLARE_TUNNEL_TOKEN_B64=$(shell_quote "$CLOUDFLARE_TUNNEL_TOKEN_B64") CLOUDFLARE_HOSTNAME=$(shell_quote "$CLOUDFLARE_HOSTNAME") bash -s"
 
 gcloud compute ssh "$INSTANCE_NAME" \
   "${SSH_ARGS[@]}" \
@@ -670,6 +670,60 @@ setup_cloudflare_tunnel() {
 }
 
 setup_cloudflare_tunnel
+
+ensure_gcloud_cli_auth() {
+  echo "[gcloud] Checking gcloud CLI on VM..."
+
+  if ! command -v gcloud >/dev/null 2>&1; then
+    echo "[gcloud] gcloud is not installed. Installing Google Cloud CLI..."
+    wait_for_apt
+    sudo apt-get update
+    wait_for_apt
+    sudo apt-get install -y apt-transport-https ca-certificates gnupg curl
+    sudo mkdir -p /usr/share/keyrings
+
+    if [[ ! -f /usr/share/keyrings/cloud.google.gpg ]]; then
+      curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg |
+        sudo gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
+    fi
+
+    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" |
+      sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list >/dev/null
+    wait_for_apt
+    sudo apt-get update
+    wait_for_apt
+    sudo apt-get install -y google-cloud-cli
+  else
+    echo "[gcloud] gcloud is already installed."
+  fi
+
+  if [[ -n "${PROJECT_ID:-}" ]]; then
+    echo "[gcloud] Setting default project: ${PROJECT_ID}"
+    gcloud config set project "$PROJECT_ID" >/dev/null
+  fi
+
+  echo "[gcloud] Verifying VM service account authorization..."
+  if ! gcloud auth print-access-token >/dev/null 2>&1; then
+    echo "[gcloud] gcloud is installed, but service account auth is not available on this VM." >&2
+    echo "[gcloud] Attach a service account to the VM, then run deployment again." >&2
+    exit 1
+  fi
+
+  local service_account
+  service_account="$(
+    curl -fsS \
+      -H "Metadata-Flavor: Google" \
+      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email" 2>/dev/null || true
+  )"
+
+  if [[ -n "$service_account" ]]; then
+    echo "[gcloud] Authorized through VM service account: $service_account"
+  else
+    echo "[gcloud] Authorized through VM service account."
+  fi
+}
+
+ensure_gcloud_cli_auth
 
 echo "[remote] Docker deployment finished on VM."
 echo "[remote] Frontend: http://localhost:${FRONTEND_HOST_PORT}"

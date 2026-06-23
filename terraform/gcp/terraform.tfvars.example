@@ -16,6 +16,10 @@ existing_network_name = "your-existing-vpc-name"
 # Optional: add tags that match existing firewall rules.
 # extra_network_tags = ["openclaw-gateway"]
 
+# Optional: attach a service account to the VM so gcloud / Google SDKs inside
+# the VM can authenticate through the metadata server.
+# vm_service_account_email = "vm-provisioner@your-project-id.iam.gserviceaccount.com"
+
 # ADC option:
 # gcloud auth application-default login
 #

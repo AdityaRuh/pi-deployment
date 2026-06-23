@@ -52,6 +52,9 @@ const cleanPort = (value: unknown, fallback: string) => {
   return port;
 };
 
+const cloudflareHostnameFromEnv = () =>
+  stringValue(process.env.CLOUDFLARE_HOSTNAME);
+
 export const normalizeDeployConfig = (input: DeployConfig = {}): NormalizedDeployConfig => {
   const repoUrl = stringValue(input.repoUrl) || defaultDeployConfig.repoUrl;
   const repoRef = stringValue(input.repoRef) || defaultDeployConfig.repoRef;
@@ -76,6 +79,7 @@ const publish = (run: DeploymentRun, event: DeployEvent) => {
 
 export const startDeploymentRun = async (input: DeployConfig = {}) => {
   const config = normalizeDeployConfig(input);
+  const effectiveCloudflareHostname = config.cloudflareHostname || cloudflareHostnameFromEnv();
   const runId = createRunId();
   const writer = await createDeploymentLogWriter(runId);
   const child = spawn("bash", [pipelineScript], {
@@ -83,7 +87,7 @@ export const startDeploymentRun = async (input: DeployConfig = {}) => {
     env: {
       ...process.env,
       BACKEND_HOST_PORT: config.backendPort,
-      CLOUDFLARE_HOSTNAME: config.cloudflareHostname,
+      ...(config.cloudflareHostname ? { CLOUDFLARE_HOSTNAME: config.cloudflareHostname } : {}),
       FRONTEND_HOST_PORT: config.frontendPort,
       FORCE_COLOR: "0",
       POSTGRES_HOST_PORT: config.postgresPort,
@@ -113,11 +117,11 @@ export const startDeploymentRun = async (input: DeployConfig = {}) => {
     runId,
     message: `Deploy config: repo=${config.repoUrl}, ref=${config.repoRef}, frontend=${config.frontendPort}, backend=${config.backendPort}, postgres=${config.postgresPort}`
   });
-  if (config.cloudflareHostname) {
+  if (effectiveCloudflareHostname) {
     publish(run, {
       type: "status",
       runId,
-      message: `Cloudflare hostname: ${config.cloudflareHostname}`
+      message: `Cloudflare hostname: ${effectiveCloudflareHostname}`
     });
   }
 
